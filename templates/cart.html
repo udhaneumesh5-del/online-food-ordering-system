@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="cart-container">
+    <h2>Your Cart</h2>
+    
+    {% if cart_items %}
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>₹ {{ item.price }}</td>
+                <td>
+                    <input type="number" class="quantity-input" value="{{ item.quantity }}" 
+                           onchange="updateCartQuantity({{ item.cart_id }}, this.value)">
+                </td>
+                <td>₹ {{ item.total }}</td>
+                <td>
+                    <button class="remove-btn" onclick="removeFromCart({{ item.cart_id }})">Remove</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="cart-total">
+        <h3>Total: ₹ {{ total_amount }}</h3>
+        <a href="{{ url_for('checkout') }}" class="checkout-btn">Proceed to Checkout</a>
+    </div>
+    {% else %}
+    <p>Your cart is empty. <a href="{{ url_for('menu') }}">Continue Shopping</a></p>
+    {% endif %}
+</div>
+{% endblock %}

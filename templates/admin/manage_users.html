@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>Manage Users</h2>
+    
+    <div class="admin-stats">
+        <div class="stat-card">
+            <h3>{{ users|length }}</h3>
+            <p>Total Customers</p>
+        </div>
+    </div>
+    
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Registered On</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.user_id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone or '-' }}</td>
+                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '-' }}</td>
+                <td>
+                    {% if user.is_blocked %}
+                        <span style="color: red;">Blocked</span>
+                    {% else %}
+                        <span style="color: green;">Active</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.is_blocked %}
+                        <button class="btn-small" onclick="unblockUser({{ user.user_id }})" style="background: green;">Unblock</button>
+                    {% else %}
+                        <button class="btn-small" onclick="blockUser({{ user.user_id }})" style="background: orange;">Block</button>
+                    {% endif %}
+                    <button class="btn-small" onclick="deleteUser({{ user.user_id }})" style="background: red;">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script>
+function blockUser(userId) {
+    if(confirm('Block this user?')) {
+        fetch(`/admin/block-user/${userId}`, {method: 'POST'})
+            .then(() => location.reload());
+    }
+}
+
+function unblockUser(userId) {
+    if(confirm('Unblock this user?')) {
+        fetch(`/admin/unblock-user/${userId}`, {method: 'POST'})
+            .then(() => location.reload());
+    }
+}
+
+function deleteUser(userId) {
+    if(confirm('Delete this user permanently?')) {
+        fetch(`/admin/delete-user/${userId}`, {method: 'POST'})
+            .then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>Manage Coupons</h2>
+    
+    <div style="margin-bottom: 20px;">
+        <button class="btn" onclick="showAddCouponForm()">+ Add New Coupon</button>
+    </div>
+    
+    <div id="add-coupon-form" style="display: none; background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+        <h3>Add New Coupon</h3>
+        <form method="POST" action="{{ url_for('admin_add_coupon') }}">
+            <div class="form-group">
+                <label>Coupon Code</label>
+                <input type="text" name="code" required placeholder="e.g., SAVE20">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" required placeholder="e.g., Save 20%">
+            </div>
+            <div class="form-group">
+                <label>Discount Type</label>
+                <select name="discount_type">
+                    <option value="percentage">Percentage (%)</option>
+                    <option value="fixed">Fixed Amount (₹)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Discount Value</label>
+                <input type="number" name="discount_value" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label>Min Order Amount</label>
+                <input type="number" name="min_order_amount" value="0">
+            </div>
+            <div class="form-group">
+                <label>Valid From</label>
+                <input type="date" name="valid_from" required>
+            </div>
+            <div class="form-group">
+                <label>Valid Until</label>
+                <input type="date" name="valid_until" required>
+            </div>
+            <div class="form-group">
+                <label>Usage Limit Per User</label>
+                <input type="number" name="usage_limit" value="1">
+            </div>
+            <button type="submit" class="submit-btn">Save Coupon</button>
+            <button type="button" onclick="hideAddCouponForm()" style="margin-left: 10px;">Cancel</button>
+        </form>
+    </div>
+    
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Discount</th>
+                <th>Min Order</th>
+                <th>Valid Until</th>
+                <th>Used</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for coupon in coupons %}
+            <tr>
+                <td><strong>{{ coupon.code }}</strong></td>
+                <td>{{ coupon.name }}</td>
+                <td>
+                    {% if coupon.discount_type == 'percentage' %}
+                        {{ coupon.discount_value }}%
+                    {% else %}
+                        ₹{{ coupon.discount_value }}
+                    {% endif %}
+                </td>
+                <td>₹{{ coupon.min_order_amount }}</td>
+                <td>{{ coupon.valid_until }}</td>
+                <td>{{ coupon.used_count }}/{{ coupon.usage_limit }}</td>
+                <td>
+                    {% if coupon.is_active %}
+                        <span style="color: green;">Active</span>
+                    {% else %}
+                        <span style="color: red;">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button onclick="deleteCoupon({{ coupon.coupon_id }})" style="background: red; color: white; border: none; padding: 5px 10px;">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script>
+function showAddCouponForm() {
+    document.getElementById('add-coupon-form').style.display = 'block';
+}
+
+function hideAddCouponForm() {
+    document.getElementById('add-coupon-form').style.display = 'none';
+}
+
+function deleteCoupon(couponId) {
+    if(confirm('Delete this coupon?')) {
+        fetch(`/admin/delete-coupon/${couponId}`, {method: 'POST'})
+            .then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

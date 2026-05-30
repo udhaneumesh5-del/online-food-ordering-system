@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>Manage Menu</h2>
+    
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('admin_add_item') }}" class="btn">+ Add New Item</a>
+        <a href="{{ url_for('admin_low_stock') }}" class="btn" style="background: orange;">⚠️ Low Stock Alerts</a>
+    </div>
+    
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.item_id }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.category_name }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>
+                    <input type="number" id="stock-{{ item.item_id }}" value="{{ item.stock_quantity }}" style="width: 70px;" 
+                           onchange="updateStock({{ item.item_id }}, this.value)">
+                    {% if item.stock_quantity <= item.low_stock_threshold %}
+                        <span style="color: red;">⚠️ Low</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.is_available %}
+                        <span style="color: green;">Available</span>
+                    {% else %}
+                        <span style="color: red;">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button onclick="deleteItem({{ item.item_id }})" style="background: red; color: white; border: none; padding: 5px 10px;">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script>
+function updateStock(itemId, stock) {
+    fetch('/admin/update-stock', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({item_id: itemId, stock_quantity: stock})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success) location.reload();
+    });
+}
+
+function deleteItem(itemId) {
+    if(confirm('Delete this item?')) {
+        fetch(`/admin/delete-item/${itemId}`, {method: 'POST'})
+            .then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

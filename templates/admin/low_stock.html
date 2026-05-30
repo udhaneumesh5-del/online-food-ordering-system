@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>⚠️ Low Stock Alerts</h2>
+    
+    {% if items %}
+        <div class="alert alert-warning" style="background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <strong>Attention!</strong> The following items are running low on stock.
+        </div>
+        
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Threshold</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr style="{% if item.stock_quantity == 0 %}background: #ffebee;{% elif item.stock_quantity <= 5 %}background: #fff3e0;{% endif %}">
+                    <td>{{ item.item_id }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category_name }}</td>
+                    <td><strong style="color: red;">{{ item.stock_quantity }}</strong></td>
+                    <td>{{ item.low_stock_threshold }}</td>
+                    <td>
+                        {% if item.stock_quantity == 0 %}
+                            <span style="color: red;">Out of Stock</span>
+                        {% else %}
+                            <span style="color: orange;">Low Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <input type="number" id="stock-{{ item.item_id }}" value="{{ item.stock_quantity }}" style="width: 80px;">
+                        <button onclick="updateStock({{ item.item_id }})" class="btn-small">Update</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-success" style="background: #d4edda; padding: 15px; border-radius: 10px;">
+            ✅ All items have sufficient stock!
+        </div>
+    {% endif %}
+</section>
+
+<script>
+function updateStock(itemId) {
+    const stock = document.getElementById(`stock-${itemId}`).value;
+    
+    fetch('/admin/update-stock', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({item_id: itemId, stock_quantity: stock})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

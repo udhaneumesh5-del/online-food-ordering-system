@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container" style="text-align: center; max-width: 600px;">
+    <div style="background: #28a745; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+        <span style="font-size: 50px;">✓</span>
+    </div>
+    
+    <h2 style="color: #28a745;">Order Placed Successfully!</h2>
+    <p style="font-size: 1.2rem; margin: 20px 0;">Thank you for your order, {{ session.user_name }}!</p>
+    
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+        <p><strong>Order ID:</strong> #{{ order_id }}</p>
+        <p><strong>Status:</strong> <span style="color: #ff6b35;">Pending Confirmation</span></p>
+        <p><strong>Estimated Delivery Time:</strong> 30-45 minutes</p>
+    </div>
+    
+    <p>You will receive a confirmation email shortly.</p>
+    
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('menu') }}" class="btn" style="margin-right: 10px;">Order More</a>
+        <a href="{{ url_for('my_orders') }}" class="btn" style="background: #6c757d;">Track Order</a>
+    </div>
+</div>
+{% endblock %}

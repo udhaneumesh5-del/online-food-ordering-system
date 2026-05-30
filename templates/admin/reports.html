@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>📊 Sales Reports</h2>
+    
+    <div class="admin-stats">
+        <div class="stat-card">
+            <a href="{{ url_for('export_orders_csv') }}" class="btn" style="display: inline-block;">📥 Download Orders CSV</a>
+        </div>
+    </div>
+    
+    <div style="background: white; padding: 20px; border-radius: 10px; margin-top: 20px;">
+        <h3>Last 30 Days Sales Chart</h3>
+        <canvas id="salesChart" width="800" height="400"></canvas>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('/admin/sales-data')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Daily Sales (₹)',
+                    data: data.sales,
+                    borderColor: '#ff6b35',
+                    backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Order Count',
+                    data: data.orders,
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { title: { display: true, text: 'Sales Report' } },
+                scales: { y: { title: { display: true, text: 'Sales (₹)' } }, y1: { position: 'right', title: { display: true, text: 'Order Count' } } }
+            }
+        });
+    });
+</script>
+{% endblock %}

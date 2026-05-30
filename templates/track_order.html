@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>Track Your Order</h2>
+    
+    <div class="form-container" style="max-width: 800px;">
+        <div class="form-group">
+            <label>Enter Order ID to Track</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="track-order-id" placeholder="Enter Order ID" style="flex: 1;">
+                <button class="btn" onclick="trackOrder()">Track</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="tracking-result" style="display: none; max-width: 800px; margin: 30px auto;">
+        <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h3>Order Status: <span id="order-status" style="color: #ff6b35;"></span></h3>
+            
+            <!-- Order Status Timeline -->
+            <div style="margin: 30px 0;">
+                <div style="display: flex; justify-content: space-between; position: relative;">
+                    <div style="position: absolute; top: 20px; left: 10%; width: 80%; height: 4px; background: #e0e0e0; z-index: 0;"></div>
+                    
+                    <div class="status-step" data-step="pending" style="text-align: center; z-index: 1; background: white; padding: 0 10px;">
+                        <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">1</div>
+                        <span>Order Placed</span>
+                    </div>
+                    
+                    <div class="status-step" data-step="confirmed" style="text-align: center; z-index: 1; background: white; padding: 0 10px;">
+                        <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">2</div>
+                        <span>Confirmed</span>
+                    </div>
+                    
+                    <div class="status-step" data-step="preparing" style="text-align: center; z-index: 1; background: white; padding: 0 10px;">
+                        <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">3</div>
+                        <span>Preparing</span>
+                    </div>
+                    
+                    <div class="status-step" data-step="out_for_delivery" style="text-align: center; z-index: 1; background: white; padding: 0 10px;">
+                        <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">4</div>
+                        <span>Out for Delivery</span>
+                    </div>
+                    
+                    <div class="status-step" data-step="delivered" style="text-align: center; z-index: 1; background: white; padding: 0 10px;">
+                        <div style="width: 40px; height: 40px; background: #e0e0e0; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">5</div>
+                        <span>Delivered</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="order-details" style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p><strong>Order Date:</strong> <span id="order-date"></span></p>
+                <p><strong>Total Amount:</strong> ₹ <span id="order-total"></span></p>
+                <p><strong>Delivery Address:</strong> <span id="order-address"></span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function trackOrder() {
+    const orderId = document.getElementById('track-order-id').value;
+    if (!orderId) {
+        alert('Please enter Order ID');
+        return;
+    }
+    
+    fetch(`/api/track-order/${orderId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('tracking-result').style.display = 'block';
+                document.getElementById('order-status').textContent = data.status;
+                document.getElementById('order-date').textContent = data.order_date;
+                document.getElementById('order-total').textContent = data.total_amount;
+                document.getElementById('order-address').textContent = data.delivery_address;
+                
+                // Update timeline
+                const statusOrder = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered'];
+                const currentIndex = statusOrder.indexOf(data.status);
+                
+                document.querySelectorAll('.status-step').forEach((step, index) => {
+                    const stepDiv = step.querySelector('div');
+                    if (index <= currentIndex) {
+                        stepDiv.style.background = '#28a745';
+                        stepDiv.style.color = 'white';
+                    } else {
+                        stepDiv.style.background = '#e0e0e0';
+                        stepDiv.style.color = '#333';
+                    }
+                });
+            } else {
+                alert('Order not found');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

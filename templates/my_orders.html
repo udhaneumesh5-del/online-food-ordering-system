@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>My Orders</h2>
+    
+    {% if orders %}
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Delivery Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.order_id }}</td>
+                <td>{{ order.order_date.strftime('%Y-%m-%d %H:%M') if order.order_date else order.order_date }}</td>
+                <td>₹ {{ order.total_amount }}</td>
+                <td>
+                    <span style="background: 
+                        {% if order.status == 'delivered' %}green
+                        {% elif order.status == 'pending' %}orange
+                        {% elif order.status == 'cancelled' %}red
+                        {% else %}blue{% endif %};
+                        color: white; padding: 5px 10px; border-radius: 5px;">
+                        {{ order.status }}
+                    </span>
+                </td>
+                <td>{{ order.delivery_address }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No orders yet. <a href="{{ url_for('menu') }}">Start Shopping</a></p>
+    {% endif %}
+</section>
+{% endblock %}

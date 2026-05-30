@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="section">
+    <h2>Admin Dashboard</h2>
+    
+    {% if low_stock_count > 0 %}
+    <div class="alert alert-warning" style="background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+        ⚠️ <strong>{{ low_stock_count }} items</strong> are low in stock!
+        <a href="{{ url_for('admin_low_stock') }}">View Details →</a>
+    </div>
+    {% endif %}
+    
+    <div class="admin-stats">
+        <div class="stat-card">
+            <h3>{{ total_orders }}</h3>
+            <p>Total Orders</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_customers }}</h3>
+            <p>Total Customers</p>
+        </div>
+        <div class="stat-card">
+            <h3>₹ {{ total_sales }}</h3>
+            <p>Total Sales</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ pending_orders }}</h3>
+            <p>Pending Orders</p>
+        </div>
+    </div>
+    
+    <div class="menu-grid" style="margin-top: 30px;">
+        <a href="{{ url_for('admin_manage_orders') }}" class="dashboard-card">
+            <div class="card-icon">📦</div>
+            <h3>Manage Orders</h3>
+            <p>View and update order status</p>
+        </a>
+        <a href="{{ url_for('admin_manage_menu') }}" class="dashboard-card">
+            <div class="card-icon">🍔</div>
+            <h3>Manage Menu</h3>
+            <p>Add, edit or remove items</p>
+        </a>
+        <a href="{{ url_for('admin_manage_users') }}" class="dashboard-card">
+            <div class="card-icon">👥</div>
+            <h3>Manage Users</h3>
+            <p>View, block or delete customers</p>
+        </a>
+        <a href="{{ url_for('admin_manage_coupons') }}" class="dashboard-card">
+            <div class="card-icon">🏷️</div>
+            <h3>Manage Coupons</h3>
+            <p>Create and manage discount coupons</p>
+        </a>
+        <a href="{{ url_for('admin_low_stock') }}" class="dashboard-card">
+            <div class="card-icon">⚠️</div>
+            <h3>Low Stock Alerts</h3>
+            <p>Monitor inventory levels</p>
+        </a>
+        <a href="{{ url_for('admin_reports') }}" class="dashboard-card">
+            <div class="card-icon">📊</div>
+            <h3>Reports</h3>
+            <p>View sales reports and analytics</p>
+        </a>
+    </div>
+    
+    <div style="margin-top: 40px;">
+        <h3>Recent Orders</h3>
+        <table class="cart-table">
+            <thead>
+                <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td>#{{ order.order_id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.order_date.strftime('%Y-%m-%d %H:%M') if order.order_date else '-' }}</td>
+                    <td>₹{{ order.grand_total }}</td>
+                    <td><span style="background: orange; padding: 5px 10px; border-radius: 5px;">{{ order.status }}</span></td>
+                    <td><a href="{{ url_for('admin_order_details', order_id=order.order_id) }}">View →</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<style>
+.dashboard-card {
+    text-decoration: none;
+    color: #333;
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    transition: 0.3s;
+    display: block;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+.card-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+.alert-warning a { color: #856404; font-weight: bold; }
+</style>
+{% endblock %}

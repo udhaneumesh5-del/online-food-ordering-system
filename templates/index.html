@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h1>Delicious Food, Delivered Fast</h1>
+    <p>Order your favorite meals online from the best restaurants in town</p>
+    <a href="{{ url_for('menu') }}" class="btn">Order Now</a>
+</section>
+
+<section class="section">
+    <h2>Why Choose FoodieHub?</h2>
+    <div class="menu-grid">
+        <div class="menu-card">
+            <div style="padding: 30px; text-align: center;">
+                <h3>🚚 Fast Delivery</h3>
+                <p>Get your food delivered within 30 minutes</p>
+            </div>
+        </div>
+        <div class="menu-card">
+            <div style="padding: 30px; text-align: center;">
+                <h3>🍕 Best Quality</h3>
+                <p>Fresh ingredients from local suppliers</p>
+            </div>
+        </div>
+        <div class="menu-card">
+            <div style="padding: 30px; text-align: center;">
+                <h3>💰 Best Prices</h3>
+                <p>Affordable prices with great deals</p>
+            </div>
+        </div>
+        <div class="menu-card">
+            <div style="padding: 30px; text-align: center;">
+                <h3>⭐ 24/7 Support</h3>
+                <p>Customer support anytime you need</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
